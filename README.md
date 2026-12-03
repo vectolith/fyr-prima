@@ -7,27 +7,30 @@ ash-prime, built for the same voice: direct, honest, answer first.
 
 | Release | Weights | Status |
 |---|---|---|
-| beta-1.0.0 | run42 adapter, 210 records | released, weights load as-is |
+| beta-1.0.0 | run42 adapter, 210 records | released, graded 15/30 on the V1 rubric |
+| beta-2.0.0 | 1350-record corpus | released, weights verified loadable |
 
 The release is a complete adapter directory, not a lone safetensors file:
 
     adapter_model.safetensors   adapter_config.json    SHA256SUMS.txt
     tokenizer.json              tokenizer_config.json  chat_template.jinja
-    training_args.bin
+    README.md (model card)      adapter-verification.json  (beta-2.0.0)
 
 ## Versions
 
 | Version | Corpus | Base | Records | Epochs | Steps | Train loss | Trained |
 |---|---|---|---|---|---|---|---|
 | beta 1.0.0 (run42) | 3 small teachers, Colab T4 | Qwen3-1.7B | 210 | 2 | 54 | 1.0237 | 2026-11-29, 178.8 s |
-| beta 2.0.0 | 1350-record corpus, Qwen3-14B teacher | Qwen3-1.7B | 1350 target | 2 | - | - | training, not released |
+| beta 2.0.0 | 1350-record corpus, Qwen3-14B teacher | Qwen3-1.7B | 1350 | 2 | not recorded | not recorded | 2026-12-01 |
 
 beta 1.0.0 numbers come from training/manifest.json (real: 178.8 s train, global_step 54,
 train_loss 1.0237133767869737, seed 29, lr 2e-4, r16/alpha32/dropout 0.05).
 
-beta 2.0.0 has no release yet. When it lands it gets the same file set as beta 1.0.0 plus
-an adapter-verification.json produced by loading the adapter with PeftModel against the
-base model, so no number on this page is uncorroborated.
+beta 2.0.0 ships the same file set plus adapter-verification.json: loaded with peft 0.22.0
+through PeftModel.from_pretrained on a meta-device Qwen3-1.7B, 392 tensors = 196 A/B pairs
+over 28 layers, r16, alpha 32, dropout 0.05, all 196 module paths present in the base index,
+digest df92c89ba3e5b84ca47b4c3b5a3406fb079e0cbc1b2ffed73734b42f12244daa. Its train loss and
+grading were not recorded next to the weights, so neither is claimed.
 
 ## Eval status
 
