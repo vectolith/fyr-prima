@@ -1,5 +1,7 @@
 # FYR PRIMA
 
+<p align="center"><img src="assets/logo/mark-512.png" width="160" alt="FYR PRIMA logo"></p>
+
 A QLoRA adapter for **Qwen/Qwen3-1.7B** (Apache-2.0) - the small, fast sibling of
 ash-prime, built for the same voice: direct, honest, answer first.
 
