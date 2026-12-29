@@ -1,0 +1,45 @@
+name: FYR PRIMA validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - "training/manifest.json"
+      - "eval/metrics.json"
+      - "README.md"
+      - "tests/**"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    paths:
+      - "scripts/**"
+      - "training/manifest.json"
+      - "eval/metrics.json"
+      - "README.md"
+      - "tests/**"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install test runner
+        run: python -m pip install pytest
+      - name: Validate committed metadata
+        run: |
+          python -m json.tool training/manifest.json > /dev/null
+          python -m json.tool eval/metrics.json > /dev/null
+      - name: Check generated README table
+        run: python scripts/gen_tables.py --check
+      - name: Compile scripts and tests
+        run: python -m compileall -q scripts tests
+      - name: Run postprocessing tests
+        run: python -m pytest tests -q
