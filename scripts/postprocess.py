@@ -20,13 +20,22 @@ from pathlib import Path
 #  ...  (possibly several, possibly nested whitespace only) plus the Qwen3
 # end-of-thought marker, which some templates leave behind on its own.
 THINK_RE = re.compile(r"<think\b[^>]*>.*?</think\s*>", re.DOTALL | re.IGNORECASE)
-THINK_EMPTY_RE = re.compile(r"<think\b[^>]*>\s*</think\s*>", re.DOTALL | re.IGNORECASE)
+UNTERMINATED_THINK_RE = re.compile(r"<think\b[^>]*>.*$", re.DOTALL | re.IGNORECASE)
+THOUGHT_TOKEN_BLOCK_RE = re.compile(
+    r"<\|start_of_thought\|>.*?<\|end_of_thought\|>", re.DOTALL
+)
+UNTERMINATED_THOUGHT_TOKEN_RE = re.compile(r"<\|start_of_thought\|>.*$", re.DOTALL)
 EOT_RE = re.compile(r"<\|end_of_thought\|>|<\|start_of_thought\|>")
 SPACE_RE = re.compile(r"[ \t]{2,}")
 
 
 def has_think(text: str) -> bool:
-    return bool(THINK_RE.search(text) or EOT_RE.search(text))
+    return bool(
+        THINK_RE.search(text)
+        or UNTERMINATED_THINK_RE.search(text)
+        or THOUGHT_TOKEN_BLOCK_RE.search(text)
+        or EOT_RE.search(text)
+    )
 
 
 def strip_think(text: str) -> tuple[str, bool]:
@@ -41,7 +50,9 @@ def strip_think(text: str) -> tuple[str, bool]:
         return text, False
 
     clean = THINK_RE.sub("", text)
-    clean = THINK_EMPTY_RE.sub("", clean)
+    clean = UNTERMINATED_THINK_RE.sub("", clean)
+    clean = THOUGHT_TOKEN_BLOCK_RE.sub("", clean)
+    clean = UNTERMINATED_THOUGHT_TOKEN_RE.sub("", clean)
     clean = EOT_RE.sub("", clean)
     clean = SPACE_RE.sub(" ", clean).strip()
     return clean, True
